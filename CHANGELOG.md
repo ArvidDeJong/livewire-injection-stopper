@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Documentation and tests only; the package is unchanged. Since Livewire 4.4.8, `CannotUpdateLockedPropertyException` is not reported outside debug mode by Livewire itself, also with `silence_locked_property_exceptions` set to false. The Payload injection page says so now, and the test for the disabled switch checks the reporting in debug mode, where Livewire leaves it alone
+
 ## [1.4.0] - 2026-11-30
 
 ### Added

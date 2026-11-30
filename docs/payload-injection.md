@@ -86,6 +86,8 @@ This was checked against Livewire 4.4. Outside debug mode, that version catches 
 
 Livewire 4's `CannotUpdateLockedPropertyException` renders itself as an empty 419 outside debug mode. The middleware replaces that response too, so a locked-property attempt gets the block response in both modes.
 
+Since Livewire 4.4.8 that exception is also not reported outside debug mode: its own `report()` keeps it out of Laravel's reporting. With `silence_locked_property_exceptions` set to false it is then still missing from Sentry in production; that is Livewire, not this package.
+
 ### Custom exception handlers
 
 The package works through `dontReport()` and `reportable()` on Laravel's exception handler. That covers the `withExceptions()` callback in `bootstrap/app.php` and an `app/Exceptions/Handler.php` that extends the framework handler.

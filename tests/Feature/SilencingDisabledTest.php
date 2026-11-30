@@ -41,6 +41,10 @@ final class SilencingDisabledTest extends TestCase
         $response->assertDontSee('Access Denied');
         Event::assertNotDispatched(RequestBlocked::class);
 
+        // Since Livewire 4.4.8 the exception's own report() keeps it out of reporting outside debug
+        // mode. In debug mode it is reported, so that is where the package's own hooks show.
+        config(['app.debug' => true]);
+
         $seen = [];
         $this->app->make(ExceptionHandler::class)->reportable(function (Throwable $e) use (&$seen): void {
             $seen[] = $e;
