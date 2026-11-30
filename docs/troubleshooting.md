@@ -69,6 +69,7 @@ Check these in order:
 3. **Your published config file has no matching pattern.** A published list replaces the default list completely. Compare `config/livewire-injection-stopper.php` with `vendor/darvis/livewire-injection-stopper/config/livewire-injection-stopper.php`. A file published with an older version keeps its own lists (the default patterns changed in 1.1.1 and 1.2.2); publish again with `--force` and reapply your changes.
 4. **The config is cached.** Run `php artisan config:clear`.
 5. **The package is not installed in this environment.** `composer show darvis/livewire-injection-stopper` must list it.
+6. **Version 1.4.0 or older together with Laravel Sanctum (or another package that changes the HTTP kernel while it boots).** The middleware was pushed onto the router only, and Sanctum's provider, which boots later, rebuilt the router's `web` group without it. `php artisan route:list --path=livewire -v` then shows no `BlockInjectionAttempts`. The exceptions stayed out of Sentry, but nothing was blocked. Upgrade to 1.5.0, or list `BlockInjectionAttempts::class` in `$middleware->web(append: [...])` in `bootstrap/app.php`.
 
 ### A bot still gets through
 

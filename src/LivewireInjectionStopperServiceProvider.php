@@ -8,6 +8,8 @@ use Darvis\LivewireInjectionStopper\Console\Commands\AuditLivewireSecurity;
 use Darvis\LivewireInjectionStopper\Exceptions\SilentExceptionHandler;
 use Darvis\LivewireInjectionStopper\Middleware\BlockInjectionAttempts;
 use Illuminate\Contracts\Debug\ExceptionHandler;
+use Illuminate\Contracts\Http\Kernel as HttpKernelContract;
+use Illuminate\Foundation\Http\Kernel as HttpKernel;
 use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
 use Throwable;
@@ -54,11 +56,24 @@ final class LivewireInjectionStopperServiceProvider extends ServiceProvider
 
     /**
      * The middleware runs on every web request; the alias is for other groups or single routes.
+     *
+     * It goes into the kernel's web group, not only the router's. Every kernel change (Sanctum's
+     * prependToMiddlewarePriority() while it boots, for one) rebuilds the router's groups from
+     * the kernel, and a middleware that was only pushed onto the router is gone after that.
+     * Both calls skip a middleware that is already in the group, so an app that lists it in
+     * bootstrap/app.php as well gets it once.
      */
     private function registerMiddleware(): void
     {
         $router = $this->app->make(Router::class);
         $router->aliasMiddleware('livewire-injection-stopper', BlockInjectionAttempts::class);
+
+        $kernel = $this->app->bound(HttpKernelContract::class) ? $this->app->make(HttpKernelContract::class) : null;
+
+        if ($kernel instanceof HttpKernel && array_key_exists('web', $kernel->getMiddlewareGroups())) {
+            $kernel->appendMiddlewareToGroup('web', BlockInjectionAttempts::class);
+        }
+
         $router->pushMiddlewareToGroup('web', BlockInjectionAttempts::class);
     }
 

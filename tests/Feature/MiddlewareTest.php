@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Darvis\LivewireInjectionStopper\Events\RequestBlocked;
 use Darvis\LivewireInjectionStopper\Middleware\BlockInjectionAttempts;
+use Illuminate\Contracts\Http\Kernel;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
@@ -33,6 +34,20 @@ it('is pushed onto the web group and available under its alias', function () {
 
     expect($router->getMiddlewareGroups()['web'])->toContain(BlockInjectionAttempts::class);
     expect($router->getMiddleware()['livewire-injection-stopper'])->toBe(BlockInjectionAttempts::class);
+});
+
+it('stays in the web group when another provider resyncs the kernel middleware', function () {
+    // Sanctum does this while it boots: any kernel change rebuilds the router's groups
+    // from the kernel, which drops middleware that was only pushed onto the router.
+    app(Kernel::class)->prependToMiddlewarePriority('Example\\Middleware\\Stateful');
+
+    expect(app(Router::class)->getMiddlewareGroups()['web'])->toContain(BlockInjectionAttempts::class);
+});
+
+it('is in the web group only once', function () {
+    $web = app(Router::class)->getMiddlewareGroups()['web'];
+
+    expect(array_count_values($web)[BlockInjectionAttempts::class])->toBe(1);
 });
 
 it('allows a browser', function () {

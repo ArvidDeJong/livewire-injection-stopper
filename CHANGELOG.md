@@ -7,8 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-11-30
+
 ### Fixed
-- Documentation and tests only; the package is unchanged. Since Livewire 4.4.8, `CannotUpdateLockedPropertyException` is not reported outside debug mode by Livewire itself, also with `silence_locked_property_exceptions` set to false. The Payload injection page says so now, and the test for the disabled switch checks the reporting in debug mode, where Livewire leaves it alone
+- **Behaviour change for apps with Laravel Sanctum: requests are now actually blocked.** Before, the middleware was not in the `web` group there, so nothing was blocked: no User-Agent or IP check, no payload inspection, and silenced exceptions were answered with a 500 instead of the block response (they did stay out of Sentry). The package pushed the middleware onto the router only, and Sanctum's provider, which boots later, rebuilt the router's groups from the HTTP kernel without it. Any package that changes the kernel's middleware while it boots had the same effect. The middleware now goes into the kernel's `web` group. Before upgrading, check that `blocked_user_agents` and `block_all_array_injections` suit the app (a top-level array property bound from the browser gets a 403 under the defaults). After upgrading: `php artisan route:list --path=livewire -v` lists `BlockInjectionAttempts` under the update route. An app that added the middleware to `bootstrap/app.php` itself as a workaround gets it once; the line can stay or go
+- Documentation: since Livewire 4.4.8, `CannotUpdateLockedPropertyException` is not reported outside debug mode by Livewire itself, also with `silence_locked_property_exceptions` set to false. The Payload injection page says so now, and the test for the disabled switch checks the reporting in debug mode, where Livewire leaves it alone
 
 ## [1.4.0] - 2026-11-30
 
@@ -131,7 +134,8 @@ Upgrading is `composer update darvis/livewire-injection-stopper`. The config key
 - Support for Laravel 11 and 12
 - Support for Livewire 3
 
-[Unreleased]: https://github.com/ArvidDeJong/livewire-injection-stopper/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/ArvidDeJong/livewire-injection-stopper/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/ArvidDeJong/livewire-injection-stopper/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/ArvidDeJong/livewire-injection-stopper/compare/v1.3.1...v1.4.0
 [1.3.1]: https://github.com/ArvidDeJong/livewire-injection-stopper/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/ArvidDeJong/livewire-injection-stopper/compare/v1.2.3...v1.3.0
