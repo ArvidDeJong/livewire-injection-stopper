@@ -78,6 +78,21 @@ it('keeps the locked property exception out of the reporting pipeline', function
     expect(reportedExceptions($locked, $other))->toBe([$other]);
 });
 
+it('keeps the silenced exceptions out of the default error log', function (Throwable $exception) {
+    // Issue #1: up to 1.2.x only a renderable() hook existed, so the block response was sent
+    // while Laravel still reported the exception: a production.ERROR line, and Sentry.
+    // Debug mode, because Livewire 4.4.8+ stops reporting the locked property itself without it.
+    config(['app.debug' => true]);
+    Log::spy();
+
+    app(ExceptionHandler::class)->report($exception);
+
+    Log::shouldNotHaveReceived('error');
+})->with([
+    'locked property' => fn () => new CannotUpdateLockedPropertyException('count'),
+    'forged upload' => fn () => new MissingFileUploadsTraitException(new ArrayAssigningComponent),
+]);
+
 it('silences a TypeError raised while Livewire assigns an array to a typed property', function () {
     // Livewire 3's test harness rebinds the exception handler to an anonymous class, so keep the real one.
     $handler = app(ExceptionHandler::class);

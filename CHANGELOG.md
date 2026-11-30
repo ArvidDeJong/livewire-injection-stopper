@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- A regression test for [#1](https://github.com/ArvidDeJong/livewire-injection-stopper/issues/1): a silenced exception never reaches Laravel's default error log (and so not Sentry either). Up to 1.2.x the package only hooked `renderable()`, so the block response went out while Laravel still reported the exception; 1.3.0 fixed that with `dontReport()` and `reportable()`. The test runs in debug mode, because Livewire 4.4.8+ already keeps the locked-property exception out of the report outside it
+
 ## [1.5.0] - 2026-11-30
 
 ### Fixed
