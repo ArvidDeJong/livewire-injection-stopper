@@ -31,7 +31,7 @@ The keys are in the order of the file, which is alphabetical.
 | `response_message` | `Access Denied` | Body of the block response. |
 | `response_status` | `403` | HTTP status of the block response. |
 | `scalar_properties` | 33 names, see [Payload injection](payload-injection.md#which-updates-are-rejected) | Property names that never hold an array. Write them in lowercase. |
-| `silence_locked_property_exceptions` | `true` | Answer `CannotUpdateLockedPropertyException` and Livewire's array-assignment `TypeError` with the block response, and keep them out of Laravel's exception reporting. |
+| `silence_locked_property_exceptions` | `true` | Answer `CannotUpdateLockedPropertyException`, Livewire's array-assignment `TypeError`, `MissingFileUploadsTraitException` and `DirectlyCallingLifecycleHooksNotAllowedException` with the block response, and keep them out of Laravel's exception reporting. |
 | `whitelist_routes` | `api/mollie-webhook`, `api/webhooks/*` | `fnmatch()` patterns for request paths, without a leading slash, that skip every check. The defaults are examples. |
 
 ## When a change takes effect

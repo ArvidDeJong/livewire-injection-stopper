@@ -105,12 +105,13 @@ With `log_blocked_requests` enabled (the default), every blocked request writes 
 [2026-09-21 10:45:11] production.WARNING: [LivewireInjectionStopper] Blocked User-Agent: python-requests/2.31.0 {"reason":"blocked_user_agent","ip":"203.0.113.42","user_agent":"python-requests/2.31.0","url":"https://example.com/contact","method":"POST"}
 ```
 
-The four messages are:
+The five messages are:
 
 - `[LivewireInjectionStopper] Blocked IP: 203.0.113.42`
 - `[LivewireInjectionStopper] Blocked User-Agent: python-requests/2.31.0`
 - `[LivewireInjectionStopper] Suspicious Livewire payload detected`
 - `[LivewireInjectionStopper] Blocked Livewire property manipulation attempt`
+- `[LivewireInjectionStopper] Blocked forged Livewire call`
 
 The package treats these messages as public API and keeps them the same within 1.x, so a log alert keeps matching.
 
@@ -120,7 +121,7 @@ The package treats these messages as public API and keeps them the same within 1
 
 | Property | Value |
 | --- | --- |
-| `reason` | `blocked_ip`, `blocked_user_agent`, `suspicious_payload` or `locked_property`. Also available as the constants `RequestBlocked::BLOCKED_IP`, `BLOCKED_USER_AGENT`, `SUSPICIOUS_PAYLOAD` and `LOCKED_PROPERTY` |
+| `reason` | `blocked_ip`, `blocked_user_agent`, `suspicious_payload`, `locked_property` or `forged_call`. Also available as the constants `RequestBlocked::BLOCKED_IP`, `BLOCKED_USER_AGENT`, `SUSPICIOUS_PAYLOAD`, `LOCKED_PROPERTY` and `FORGED_CALL` |
 | `ip` | the client IP, or null |
 | `userAgent` | the `User-Agent` header, or null |
 | `url` | the full URL of the request |

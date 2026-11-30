@@ -7,8 +7,11 @@ use Darvis\LivewireInjectionStopper\Exceptions\SilentExceptionHandler;
 use Darvis\LivewireInjectionStopper\Middleware\BlockInjectionAttempts;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Livewire\Component;
+use Livewire\Features\SupportFileUploads\MissingFileUploadsTraitException;
+use Livewire\Features\SupportLifecycleHooks\DirectlyCallingLifecycleHooksNotAllowedException;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Livewire\Livewire;
 
@@ -108,6 +111,51 @@ it('still reports a TypeError that has nothing to do with Livewire', function ()
     $this->get('/boom')->assertStatus(500);
 });
 
-it('lists the locked property exception for dontReport', function () {
-    expect(SilentExceptionHandler::getDontReport())->toBe([CannotUpdateLockedPropertyException::class]);
+it('lists the silenced exceptions for dontReport', function () {
+    expect(SilentExceptionHandler::getDontReport())->toBe([
+        CannotUpdateLockedPropertyException::class,
+        MissingFileUploadsTraitException::class,
+        DirectlyCallingLifecycleHooksNotAllowedException::class,
+    ]);
+});
+
+/**
+ * Exceptions that only a forged Livewire call produces.
+ *
+ * @return array<string, array{0: Closure(): Throwable}>
+ */
+dataset('forged calls', [
+    'an upload on a component without a file field' => [fn () => new MissingFileUploadsTraitException(new ArrayAssigningComponent)],
+    'a lifecycle hook called as an action' => [fn () => new DirectlyCallingLifecycleHooksNotAllowedException('mount', 'contact-form')],
+]);
+
+it('answers a forged call with the block response and its own reason', function (Closure $makeException) {
+    Event::fake([RequestBlocked::class]);
+    $exception = $makeException();
+    Route::middleware(BlockInjectionAttempts::class)->post('/forged', fn () => throw $exception);
+
+    $this->post('/forged')->assertForbidden()->assertSee('Access Denied');
+
+    Event::assertDispatched(RequestBlocked::class, fn (RequestBlocked $event) => $event->reason === RequestBlocked::FORGED_CALL
+        && $event->exception === $exception);
+})->with('forged calls');
+
+it('keeps a forged call out of the reporting pipeline', function (Closure $makeException) {
+    $forged = $makeException();
+    $other = new RuntimeException('Something else');
+
+    expect(reportedExceptions($forged, $other))->toBe([$other]);
+})->with('forged calls');
+
+it('logs a forged call with its own message', function () {
+    Log::spy();
+    Route::middleware(BlockInjectionAttempts::class)->post('/forged', fn () => throw new DirectlyCallingLifecycleHooksNotAllowedException('mount', 'contact-form'));
+
+    $this->post('/forged')->assertForbidden();
+
+    Log::shouldHaveReceived('warning')->withArgs(fn (string $message) => str_contains($message, 'Blocked forged Livewire call'));
+});
+
+it('keeps the locked property reason for the property manipulation cases', function () {
+    expect(SilentExceptionHandler::reason(new CannotUpdateLockedPropertyException('isAdmin')))->toBe(RequestBlocked::LOCKED_PROPERTY);
 });

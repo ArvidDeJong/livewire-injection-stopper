@@ -6,7 +6,7 @@ description: "The four checks darvis/livewire-injection-stopper runs on a web re
 
 # How it works
 
-The package has three parts: a request filter, the silencing of two Livewire exceptions, and an audit command. They work independently.
+The package has three parts: a request filter, the silencing of bot-driven Livewire exceptions, and an audit command. They work independently.
 
 ## Which checks run on a request
 
@@ -41,6 +41,7 @@ Every rejection goes through one method, `LivewireInjectionStopperManager::rejec
    | `blocked_user_agent` | `Blocked User-Agent: ` followed by the header |
    | `suspicious_payload` | `Suspicious Livewire payload detected` |
    | `locked_property` | `Blocked Livewire property manipulation attempt` |
+   | `forged_call` | `Blocked forged Livewire call` |
 
    The context holds `reason`, `ip`, `user_agent`, `url` and `method`, plus `exception` (the class name) and `message` for a silenced exception.
 2. `Darvis\LivewireInjectionStopper\Events\RequestBlocked` is dispatched, whether logging is on or off.
@@ -48,19 +49,20 @@ Every rejection goes through one method, `LivewireInjectionStopperManager::rejec
 
 The request never reaches your route or component.
 
-## How the two Livewire exceptions are silenced
+## How the Livewire exceptions are silenced
 
 Some manipulated requests pass the filter and fail inside Livewire:
 
 - Livewire throws `Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException` when a request tries to change a `#[Locked]` property.
 - PHP throws a `TypeError` with a message containing `Cannot assign array to property` when Livewire assigns an array to a typed property.
+- Livewire throws `MissingFileUploadsTraitException` when a request starts an upload on a component without `WithFileUploads`, and `DirectlyCallingLifecycleHooksNotAllowedException` when it calls a lifecycle hook such as `mount` as an action.
 
 With `silence_locked_property_exceptions` enabled (the default), two things happen for those exceptions, and for no others:
 
 - The package registers them as not reportable on Laravel's exception handler, through `dontReport()` and a `reportable()` callback that returns `false`. Error trackers that receive exceptions through Laravel's reporting do not get them, and Laravel does not write its own error entry for them. The package writes its warning line instead. Every other exception is reported as usual.
-- Laravel renders the exception inside the route pipeline and attaches it to the response. The middleware finds it there and replaces the response with the block response, through the same `reject()` as above, with the reason `locked_property`.
+- Laravel renders the exception inside the route pipeline and attaches it to the response. The middleware finds it there and replaces the response with the block response, through the same `reject()` as above, with the reason `locked_property` for the first two and `forged_call` for the other two.
 
-The details, including the `TypeError` trace check and Livewire 4's own 419 responses, are on [Payload injection](payload-injection.md#the-two-silenced-exceptions).
+The details, including the `TypeError` trace check, Livewire 4's own 419 responses and the exceptions that are deliberately not silenced, are on [Payload injection](payload-injection.md#the-silenced-exceptions).
 
 ## What the audit command does
 

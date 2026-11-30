@@ -1,7 +1,7 @@
 ---
 title: "Payload injection"
 nav_order: 6
-description: "The exact rules by which an array sent to a Livewire property is rejected, how to keep array properties working, and which two Livewire exceptions are silenced."
+description: "The exact rules by which an array sent to a Livewire property is rejected, how to keep array properties working, and which Livewire exceptions are silenced."
 ---
 
 # Payload injection
@@ -47,17 +47,34 @@ A component that binds an array at the top level, for example checkboxes or a mu
 
 With this config an array sent to `tags` passes, and an array sent to `title`, `email`, `status` or `is_admin` is still rejected.
 
-## The two silenced exceptions
+## The silenced exceptions
 
-Two exceptions are typical for a manipulated payload that got past the request filter:
+These exceptions are typical for a manipulated request that got past the request filter. A page the browser loaded from your site never sends them.
+
+A property manipulation, reason `locked_property`:
 
 - `Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException`, thrown by Livewire when a request tries to change a `#[Locked]` property.
 - A `TypeError` whose message contains `Cannot assign array to property`, raised while Livewire assigns a payload value to a typed property.
 
-With `silence_locked_property_exceptions` enabled (the default), for those two cases:
+A forged call, reason `forged_call` (since 1.4.0):
 
-- The package registers the exception as not reportable on Laravel's exception handler, through `dontReport()` for the Livewire exception and a `reportable()` callback that returns `false` for both. An error tracker that receives exceptions through Laravel's reporting, for example Sentry registered in `withExceptions()`, does not get it. Every other exception is reported as usual.
-- The middleware replaces the rendered error response with the block response (`response_status`, `response_message`), writes the warning `[LivewireInjectionStopper] Blocked Livewire property manipulation attempt` and dispatches `RequestBlocked` with the reason `locked_property` and the exception attached.
+- `Livewire\Features\SupportFileUploads\MissingFileUploadsTraitException`, thrown when a request starts an upload on a component without `WithFileUploads`. Scanners send this to every component they find, looking for an upload they can abuse.
+- `Livewire\Features\SupportLifecycleHooks\DirectlyCallingLifecycleHooksNotAllowedException`, thrown when a request calls a lifecycle hook such as `mount` as an action.
+
+With `silence_locked_property_exceptions` enabled (the default), for each of them:
+
+- The package registers the exception as not reportable on Laravel's exception handler, through `dontReport()` for the Livewire exceptions and a `reportable()` callback that returns `false` for all of them. An error tracker that receives exceptions through Laravel's reporting, for example Sentry registered in `withExceptions()`, does not get it. Every other exception is reported as usual.
+- The middleware replaces the rendered error response with the block response (`response_status`, `response_message`), writes a warning and dispatches `RequestBlocked` with the exception attached. The warning is `[LivewireInjectionStopper] Blocked Livewire property manipulation attempt` with the reason `locked_property`, or `[LivewireInjectionStopper] Blocked forged Livewire call` with the reason `forged_call`.
+
+### What is not silenced
+
+Some Livewire exceptions look like bot noise but are left alone, because a real visitor or a mistake in your own code causes them too:
+
+- `CorruptComponentPayloadException`: a snapshot whose checksum does not match. A visitor gets it with a page that was open during a deploy or an `APP_KEY` rotation. Outside debug mode Livewire does not report it and answers 419, which its front end shows as "This page has expired". A 403 would take that away.
+- `MethodNotFoundException`, `PublicPropertyNotFoundException` and `CannotCallComputedDirectlyException`: also a `wire:click` or `wire:model` with a typo in a view.
+- The request limits of Livewire 4 (`PayloadTooLargeException`, `TooManyCallsException`, `TooManyComponentsException`, `MaxNestingDepthExceededException`): also a heavy page or a limit set too low.
+
+A `MissingFileUploadsTraitException` can also be your own mistake: a file input on a component without `WithFileUploads`. You see that the first time you try the upload, because the upload fails; it just does not reach your error tracker.
 
 The second point needs the middleware on the route. Livewire's update route is in the `web` group, so that is the case by default.
 
@@ -92,7 +109,7 @@ public function report(Throwable $e): void
 }
 ```
 
-`SilentExceptionHandler::shouldSilence()` returns true for the two cases above. `SilentExceptionHandler::getDontReport()` returns the exception classes the package adds to `dontReport`, which is `CannotUpdateLockedPropertyException` only.
+`SilentExceptionHandler::shouldSilence()` returns true for the cases above. `SilentExceptionHandler::getDontReport()` returns the exception classes the package adds to `dontReport`: `CannotUpdateLockedPropertyException`, `MissingFileUploadsTraitException` and `DirectlyCallingLifecycleHooksNotAllowedException`. `SilentExceptionHandler::reason()` returns the `RequestBlocked` reason for a silenced exception.
 
 ## Checking a payload yourself
 

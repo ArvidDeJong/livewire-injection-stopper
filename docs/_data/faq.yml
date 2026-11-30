@@ -25,7 +25,7 @@
   a: Run `php artisan livewire-injection-stopper:audit`. It scans `app/Livewire` and `app/Traits` for public `bool`, `int`, `string` or nullable class properties with a default value that lack `#[Locked]` on the line above and whose name or type looks sensitive (admin, role, permission, max, limit, user, cart and more). It exits with code 1 when it flags something, and it is a text scan, so a clean result is not proof.
 
 - q: How do I log or count blocked requests?
-  a: Listen for `Darvis\LivewireInjectionStopper\Events\RequestBlocked`. It carries the `reason` (`blocked_ip`, `blocked_user_agent`, `suspicious_payload` or `locked_property`), the `ip`, the `userAgent`, the `url` and, for silenced exceptions, the `exception`. A warning that starts with `[LivewireInjectionStopper]` is also written to the log unless `log_blocked_requests` is false.
+  a: Listen for `Darvis\LivewireInjectionStopper\Events\RequestBlocked`. It carries the `reason` (`blocked_ip`, `blocked_user_agent`, `suspicious_payload`, `locked_property` or `forged_call`), the `ip`, the `userAgent`, the `url` and, for silenced exceptions, the `exception`. A warning that starts with `[LivewireInjectionStopper]` is also written to the log unless `log_blocked_requests` is false.
 
 - q: How is it different from darvis/livewire-honeypot?
   a: They do different jobs. `darvis/livewire-honeypot` adds a honeypot field and a time trap to forms. This package works on the request itself, with User-Agent and IP checks and an inspection of Livewire update payloads, and it audits components for unlocked properties. It uses no JavaScript, no cookies and no external service.

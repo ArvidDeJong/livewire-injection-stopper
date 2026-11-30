@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Darvis\LivewireInjectionStopper\Middleware;
 
 use Closure;
-use Darvis\LivewireInjectionStopper\Events\RequestBlocked;
 use Darvis\LivewireInjectionStopper\Exceptions\SilentExceptionHandler;
 use Darvis\LivewireInjectionStopper\LivewireInjectionStopperManager;
 use Illuminate\Http\JsonResponse;
@@ -46,7 +45,7 @@ class BlockInjectionAttempts
             : null;
 
         if ($exception !== null && $this->manager->silencesLockedPropertyExceptions() && SilentExceptionHandler::shouldSilence($exception)) {
-            return $this->manager->reject($request, RequestBlocked::LOCKED_PROPERTY, $exception);
+            return $this->manager->reject($request, SilentExceptionHandler::reason($exception), $exception);
         }
 
         return $response;

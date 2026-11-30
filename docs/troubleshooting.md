@@ -14,6 +14,7 @@ Start with the log. With the default settings every block writes a warning to th
 | `[LivewireInjectionStopper] Blocked User-Agent: …` | `blocked_user_agent` | `blocked_user_agents` |
 | `[LivewireInjectionStopper] Suspicious Livewire payload detected` | `suspicious_payload` | the payload rules |
 | `[LivewireInjectionStopper] Blocked Livewire property manipulation attempt` | `locked_property` | a silenced exception |
+| `[LivewireInjectionStopper] Blocked forged Livewire call` | `forged_call` | a silenced exception |
 
 The package has no migrations, no environment variables and no authentication guard, so those are never the cause. A cached config can be: after every change to `config/livewire-injection-stopper.php`, run `php artisan config:clear` (or `php artisan config:cache` again).
 

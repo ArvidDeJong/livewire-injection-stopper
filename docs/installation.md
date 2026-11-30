@@ -21,7 +21,7 @@ PHP 8.2+, Laravel 11, 12 or 13, and Livewire 3 or 4. Composer installs `livewire
    Laravel discovers the service provider by itself. When the package boots it does three things:
 
    - it appends `Darvis\LivewireInjectionStopper\Middleware\BlockInjectionAttempts` to the `web` middleware group (the group Laravel applies to everything in `routes/web.php`, and the group Livewire's update route uses) and registers the alias `livewire-injection-stopper`;
-   - it tells Laravel's exception handler not to report two bot-driven Livewire exceptions, see [Payload injection](payload-injection.md#the-two-silenced-exceptions);
+   - it tells Laravel's exception handler not to report bot-driven Livewire exceptions, see [Payload injection](payload-injection.md#the-silenced-exceptions);
    - it registers the command `php artisan livewire-injection-stopper:audit`.
 
 2. Optional: publish the config file when you want to change a default.

@@ -151,9 +151,11 @@ return [
     | Silence Locked Property Exceptions
     |--------------------------------------------------------------------------
     |
-    | Answer CannotUpdateLockedPropertyException, and TypeErrors raised while
-    | Livewire assigns an array to a typed property, with the block response
-    | instead of reporting them to Sentry or another error tracker. The
+    | Answer CannotUpdateLockedPropertyException, TypeErrors raised while
+    | Livewire assigns an array to a typed property, and forged calls (an
+    | upload on a component without WithFileUploads, a lifecycle hook called
+    | as an action) with the block response instead of reporting them to
+    | Sentry or another error tracker. The
     | attempt is still logged (if log_blocked_requests is true) and dispatches
     | the RequestBlocked event.
     |

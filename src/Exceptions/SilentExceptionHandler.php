@@ -4,15 +4,25 @@ declare(strict_types=1);
 
 namespace Darvis\LivewireInjectionStopper\Exceptions;
 
+use Darvis\LivewireInjectionStopper\Events\RequestBlocked;
 use Darvis\LivewireInjectionStopper\LivewireInjectionStopperManager;
 use Illuminate\Support\Facades\Log;
+use Livewire\Features\SupportFileUploads\MissingFileUploadsTraitException;
+use Livewire\Features\SupportLifecycleHooks\DirectlyCallingLifecycleHooksNotAllowedException;
 use Livewire\Features\SupportLockedProperties\CannotUpdateLockedPropertyException;
 use Throwable;
 use TypeError;
 
 /**
- * Decides which exceptions are bot noise: attempts to change a locked property,
- * or to assign an array to a typed property, through a manipulated Livewire payload.
+ * Decides which exceptions are bot noise: attempts to change a locked property, or to
+ * assign an array to a typed property, through a manipulated Livewire payload, and calls
+ * that only a forged request makes (an upload on a component without a file field, a
+ * lifecycle hook called as an action).
+ *
+ * Left out on purpose, because real visitors or a typo in a view cause them too: a corrupt
+ * snapshot (after a deploy or an APP_KEY rotation; Livewire answers it with 419 "page
+ * expired" and does not report it outside debug mode), the request limits of Livewire 4,
+ * and a missing method, a missing property or a computed property called as an action.
  */
 final class SilentExceptionHandler
 {
@@ -23,6 +33,18 @@ final class SilentExceptionHandler
      */
     private const SILENT_EXCEPTIONS = [
         CannotUpdateLockedPropertyException::class,
+        MissingFileUploadsTraitException::class,
+        DirectlyCallingLifecycleHooksNotAllowedException::class,
+    ];
+
+    /**
+     * Silenced exceptions that are a forged call rather than a property manipulation.
+     *
+     * @var array<int, class-string<Throwable>>
+     */
+    private const FORGED_CALL_EXCEPTIONS = [
+        MissingFileUploadsTraitException::class,
+        DirectlyCallingLifecycleHooksNotAllowedException::class,
     ];
 
     /**
@@ -37,6 +59,20 @@ final class SilentExceptionHandler
         }
 
         return $exception instanceof TypeError && self::isLivewireArrayAssignmentTypeError($exception);
+    }
+
+    /**
+     * The RequestBlocked reason for a silenced exception.
+     */
+    public static function reason(Throwable $exception): string
+    {
+        foreach (self::FORGED_CALL_EXCEPTIONS as $exceptionClass) {
+            if ($exception instanceof $exceptionClass) {
+                return RequestBlocked::FORGED_CALL;
+            }
+        }
+
+        return RequestBlocked::LOCKED_PROPERTY;
     }
 
     /**

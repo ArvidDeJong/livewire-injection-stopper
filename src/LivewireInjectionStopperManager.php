@@ -259,6 +259,7 @@ class LivewireInjectionStopperManager
             RequestBlocked::BLOCKED_USER_AGENT => 'Blocked User-Agent: '.$request->userAgent(),
             RequestBlocked::SUSPICIOUS_PAYLOAD => 'Suspicious Livewire payload detected',
             RequestBlocked::LOCKED_PROPERTY => 'Blocked Livewire property manipulation attempt',
+            RequestBlocked::FORGED_CALL => 'Blocked forged Livewire call',
             default => 'Blocked request: '.$reason,
         };
     }

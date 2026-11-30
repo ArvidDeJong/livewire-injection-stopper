@@ -19,6 +19,8 @@ final class RequestBlocked
 
     public const LOCKED_PROPERTY = 'locked_property';
 
+    public const FORGED_CALL = 'forged_call';
+
     public function __construct(
         public readonly string $reason,
         public readonly ?string $ip,

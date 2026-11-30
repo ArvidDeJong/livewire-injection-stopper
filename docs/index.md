@@ -45,7 +45,7 @@ The first line is enough: the middleware joins the `web` group when the package 
 - [Quick start](quick-start.md): lock a property, run the audit, and count blocked requests, as one complete example
 - [How it works](how-it-works.md): the four checks in order, what a block looks like, and what the package does not stop
 - [Bot blocking](bot-blocking.md): User-Agents, IP addresses, whitelisted paths, the response, the log line and the event
-- [Payload injection](payload-injection.md): the rules for Livewire update requests and the two silenced exceptions
+- [Payload injection](payload-injection.md): the rules for Livewire update requests and the silenced exceptions
 - [Security audit](security-audit.md): what the audit command scans, its literal output and its limits
 - [Configuration](configuration.md): every config key with its default
 - [Testing](testing.md): test your own app with the package installed, without external calls

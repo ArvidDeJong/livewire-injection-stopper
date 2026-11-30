@@ -25,7 +25,7 @@ CI runs the tests on PHP 8.2-8.4 with Laravel 11, 12 and 13, on the lowest and t
 ## Pull requests
 
 - Add or update tests for every change in behaviour. The tests use the package defaults; don't override the config in `TestCase`, set it in the test that needs it.
-- Keep the public API compatible within 1.x: the `livewire-injection-stopper` middleware alias and its place in the `web` group, the public methods of `LivewireInjectionStopperManager` and the `LivewireInjectionStopper` facade, `SilentExceptionHandler::shouldSilence()` and `getDontReport()`, the `RequestBlocked` event with its reason constants, the `livewire-injection-stopper:audit` command and its exit codes, the config keys, and the log messages.
+- Keep the public API compatible within 1.x: the `livewire-injection-stopper` middleware alias and its place in the `web` group, the public methods of `LivewireInjectionStopperManager` and the `LivewireInjectionStopper` facade, `SilentExceptionHandler::shouldSilence()`, `getDontReport()` and `reason()`, the `RequestBlocked` event with its reason constants, the `livewire-injection-stopper:audit` command and its exit codes, the config keys, and the log messages.
 - A change a site owner notices (a new default pattern, a different response, another log message) is a minor release, not a patch.
 - Write code, comments and messages in English.
 - Update `docs/`, `CHANGELOG.md` (under `Unreleased`) and `resources/boost/` when users will notice the change.
@@ -33,4 +33,4 @@ CI runs the tests on PHP 8.2-8.4 with Laravel 11, 12 and 13, on the lowest and t
 
 ## Code of conduct
 
-This project follows the [Contributor Covenant](CODE_OF_CONDUCT.md).
+This project follows the [Contributor Covenant](https://github.com/ArvidDeJong/.github/blob/main/CODE_OF_CONDUCT.md).

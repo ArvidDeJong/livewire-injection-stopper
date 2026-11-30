@@ -14,7 +14,7 @@ A Laravel package for applications that use Livewire. Its middleware rejects req
 - Rejects a request whose User-Agent contains a listed pattern (`python`, `curl/`, `wget`, `go-http-client`, `axios`, named SEO and AI crawlers and more), with an allow list for uptime monitors. The default list holds no search engine.
 - Rejects the exact IP addresses you list, and skips every check on the paths you whitelist, such as webhooks
 - Inspects Livewire update requests and rejects an array sent to a property that looks scalar; by default that is every top-level property
-- Answers `CannotUpdateLockedPropertyException` and the `TypeError` from a Livewire array assignment with the block response, and keeps them out of Laravel's exception reporting
+- Answers `CannotUpdateLockedPropertyException`, the `TypeError` from a Livewire array assignment, and forged calls (an upload on a component without a file field, a lifecycle hook called as an action) with the block response, and keeps them out of Laravel's exception reporting
 - `php artisan livewire-injection-stopper:audit` lists public properties that probably need `#[Locked]`, with exit code 1 for CI
 - A `RequestBlocked` event and a log line for every blocked request
 - A Laravel Boost guideline and skill
@@ -82,7 +82,7 @@ Full documentation at **[arviddejong.github.io/livewire-injection-stopper](https
 - [Quick start](https://arviddejong.github.io/livewire-injection-stopper/quick-start.html): audit, lock a property and count blocked requests
 - [How it works](https://arviddejong.github.io/livewire-injection-stopper/how-it-works.html): the four checks in order, and what the package does not stop
 - [Bot blocking](https://arviddejong.github.io/livewire-injection-stopper/bot-blocking.html): User-Agents, IP addresses, whitelisted paths, the response, the log line and the event
-- [Payload injection](https://arviddejong.github.io/livewire-injection-stopper/payload-injection.html): the payload rules and the two silenced exceptions
+- [Payload injection](https://arviddejong.github.io/livewire-injection-stopper/payload-injection.html): the payload rules and the silenced exceptions
 - [Security audit](https://arviddejong.github.io/livewire-injection-stopper/security-audit.html): what the audit scans, its output and its limits
 - [Configuration](https://arviddejong.github.io/livewire-injection-stopper/configuration.html): every key with its default
 - [Testing](https://arviddejong.github.io/livewire-injection-stopper/testing.html): a complete feature test for your own app

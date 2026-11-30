@@ -119,7 +119,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Event::listen(RequestBlocked::class, function (RequestBlocked $event): void {
-            // $event->reason is blocked_ip, blocked_user_agent, suspicious_payload or locked_property.
+            // $event->reason is blocked_ip, blocked_user_agent, suspicious_payload, locked_property or forged_call.
             Cache::increment('blocked-requests:'.$event->reason.':'.now()->format('Y-m-d'));
         });
     }

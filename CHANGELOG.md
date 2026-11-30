@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-11-30
+
+### Added
+- Two more Livewire exceptions that only a forged request produces now get the block response and stay out of Laravel's exception reporting (Sentry included): `MissingFileUploadsTraitException` (a scanner starting an upload on a component without `WithFileUploads`) and `DirectlyCallingLifecycleHooksNotAllowedException` (a lifecycle hook such as `mount` called as an action). Before, they were reported as errors with a 500 response. Turn this off with `silence_locked_property_exceptions` set to false, together with the existing silencing
+- They are logged as `[LivewireInjectionStopper] Blocked forged Livewire call` and dispatch `RequestBlocked` with the new reason `forged_call` (`RequestBlocked::FORGED_CALL`). A log alert or listener on `locked_property` does not see them; add the new reason if you count blocked attempts
+- `SilentExceptionHandler::reason()` returns the `RequestBlocked` reason for a silenced exception
+- The Payload injection page lists the Livewire exceptions that are deliberately not silenced, and why: a corrupt snapshot (a page open during a deploy, Livewire already answers it with a 419), a missing method or property (typos in a view) and the Livewire 4 request limits
+
 ## [1.3.1] - 2026-09-21
 
 ### Added
@@ -120,7 +128,8 @@ Upgrading is `composer update darvis/livewire-injection-stopper`. The config key
 - Support for Laravel 11 and 12
 - Support for Livewire 3
 
-[Unreleased]: https://github.com/ArvidDeJong/livewire-injection-stopper/compare/v1.3.1...HEAD
+[Unreleased]: https://github.com/ArvidDeJong/livewire-injection-stopper/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/ArvidDeJong/livewire-injection-stopper/compare/v1.3.1...v1.4.0
 [1.3.1]: https://github.com/ArvidDeJong/livewire-injection-stopper/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/ArvidDeJong/livewire-injection-stopper/compare/v1.2.3...v1.3.0
 [1.2.3]: https://github.com/ArvidDeJong/livewire-injection-stopper/compare/v1.2.2...v1.2.3
