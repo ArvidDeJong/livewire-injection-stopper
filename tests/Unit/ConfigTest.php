@@ -22,6 +22,8 @@ it('ships the defaults a host app gets without publishing the config', function 
     expect(config('livewire-injection-stopper.block_all_array_injections'))->toBeTrue();
     expect(config('livewire-injection-stopper.scalar_properties'))->toContain('title', 'email', 'status');
     expect(config('livewire-injection-stopper.silence_locked_property_exceptions'))->toBeTrue();
+    expect(config('livewire-injection-stopper.database_log'))->toBe(['enabled' => false, 'retention_days' => 30]);
+    expect(config('livewire-injection-stopper.mcp'))->toBe(['enabled' => true, 'handle' => 'injection-stopper']);
 });
 
 it('publishes the config file under its own tag', function () {

@@ -1,6 +1,6 @@
 ---
 title: "Testing"
-nav_order: 9
+nav_order: 10
 description: "Test a Laravel app that has darvis/livewire-injection-stopper installed: a complete feature test for blocked requests, config in tests, bypassing the middleware."
 ---
 

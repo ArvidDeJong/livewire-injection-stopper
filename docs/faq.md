@@ -1,6 +1,6 @@
 ---
 title: "FAQ"
-nav_order: 11
+nav_order: 12
 description: "Short answers about darvis/livewire-injection-stopper: what it blocks, which versions it supports, what it cannot stop, and how it relates to Sentry."
 faq: true
 ---

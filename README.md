@@ -17,6 +17,7 @@ A Laravel package for applications that use Livewire. Its middleware rejects req
 - Answers `CannotUpdateLockedPropertyException`, the `TypeError` from a Livewire array assignment, and forged calls (an upload on a component without a file field, a lifecycle hook called as an action) with the block response, and keeps them out of Laravel's exception reporting
 - `php artisan livewire-injection-stopper:audit` lists public properties that probably need `#[Locked]`, with exit code 1 for CI
 - A `RequestBlocked` event and a log line for every blocked request
+- An optional injection log in the database, pruned after 30 days and readable by an AI assistant through a local MCP server
 - A Laravel Boost guideline and skill
 
 It is not a firewall: a bot that sends a browser User-Agent passes, and scalar values are never inspected. See [what it does not stop](https://arviddejong.github.io/livewire-injection-stopper/how-it-works.html#what-it-does-not-stop).
@@ -84,6 +85,7 @@ Full documentation at **[arviddejong.github.io/livewire-injection-stopper](https
 - [Bot blocking](https://arviddejong.github.io/livewire-injection-stopper/bot-blocking.html): User-Agents, IP addresses, whitelisted paths, the response, the log line and the event
 - [Payload injection](https://arviddejong.github.io/livewire-injection-stopper/payload-injection.html): the payload rules and the silenced exceptions
 - [Security audit](https://arviddejong.github.io/livewire-injection-stopper/security-audit.html): what the audit scans, its output and its limits
+- [Injection log](https://arviddejong.github.io/livewire-injection-stopper/injection-log.html): store blocked requests in the database and read them with an AI assistant
 - [Configuration](https://arviddejong.github.io/livewire-injection-stopper/configuration.html): every key with its default
 - [Testing](https://arviddejong.github.io/livewire-injection-stopper/testing.html): a complete feature test for your own app
 - [Troubleshooting](https://arviddejong.github.io/livewire-injection-stopper/troubleshooting.html): a legitimate request is blocked, or nothing is
