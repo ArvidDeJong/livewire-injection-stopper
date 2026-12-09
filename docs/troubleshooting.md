@@ -1,6 +1,6 @@
 ---
 title: "Troubleshooting"
-nav_order: 10
+nav_order: 11
 description: "Symptom, cause and fix: a legitimate request gets Access Denied, nothing is blocked, Sentry still reports the exception, or the audit finds nothing."
 ---
 

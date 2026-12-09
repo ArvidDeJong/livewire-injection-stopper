@@ -6,12 +6,16 @@ namespace Darvis\LivewireInjectionStopper;
 
 use Darvis\LivewireInjectionStopper\Console\Commands\AuditLivewireSecurity;
 use Darvis\LivewireInjectionStopper\Exceptions\SilentExceptionHandler;
+use Darvis\LivewireInjectionStopper\Mcp\InjectionStopperServer;
 use Darvis\LivewireInjectionStopper\Middleware\BlockInjectionAttempts;
+use Darvis\LivewireInjectionStopper\Models\InjectionLog;
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Http\Kernel as HttpKernelContract;
 use Illuminate\Foundation\Http\Kernel as HttpKernel;
 use Illuminate\Routing\Router;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Mcp\Facades\Mcp;
 use Throwable;
 
 final class LivewireInjectionStopperServiceProvider extends ServiceProvider
@@ -26,10 +30,14 @@ final class LivewireInjectionStopperServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+
         $this->registerPublishing();
         $this->registerCommands();
+        $this->registerPruning();
         $this->registerMiddleware();
         $this->registerExceptionHandling();
+        $this->registerMcpServer();
     }
 
     private function registerPublishing(): void
@@ -41,6 +49,10 @@ final class LivewireInjectionStopperServiceProvider extends ServiceProvider
         $this->publishes([
             __DIR__.'/../config/livewire-injection-stopper.php' => config_path('livewire-injection-stopper.php'),
         ], 'livewire-injection-stopper-config');
+
+        $this->publishes([
+            __DIR__.'/../database/migrations' => database_path('migrations'),
+        ], 'livewire-injection-stopper-migrations');
     }
 
     private function registerCommands(): void
@@ -52,6 +64,37 @@ final class LivewireInjectionStopperServiceProvider extends ServiceProvider
         $this->commands([
             AuditLivewireSecurity::class,
         ]);
+    }
+
+    /**
+     * Remove old injection log entries daily while the database log is enabled, so the host
+     * app needs nothing but a running scheduler. The retention is read by the model's prunable().
+     */
+    private function registerPruning(): void
+    {
+        if (! $this->app->make(LivewireInjectionStopperManager::class)->logsToDatabase()) {
+            return;
+        }
+
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
+            $schedule->command('model:prune', ['--model' => [InjectionLog::class]])->daily();
+        });
+    }
+
+    /**
+     * laravel/mcp is optional (it needs Laravel 12.41 or newer), so the server is only registered
+     * when the host app has installed it. Local means stdio through php artisan mcp:start, which
+     * needs shell access on the machine whose database holds the log.
+     */
+    private function registerMcpServer(): void
+    {
+        $manager = $this->app->make(LivewireInjectionStopperManager::class);
+
+        if (! class_exists(Mcp::class) || ! $manager->mcpEnabled()) {
+            return;
+        }
+
+        Mcp::local($manager->mcpHandle(), InjectionStopperServer::class);
     }
 
     /**

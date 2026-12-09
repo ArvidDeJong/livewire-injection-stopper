@@ -99,6 +99,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Database Log
+    |--------------------------------------------------------------------------
+    |
+    | Write every blocked request to the injection_log table (the migration
+    | ships with the package). Off by default: a bot flood then means one
+    | insert per request. Entries older than retention_days are removed by
+    | model:prune, which the package schedules daily while this is enabled.
+    |
+    */
+    'database_log' => [
+        'enabled' => env('INJECTION_STOPPER_DATABASE_LOG', false),
+        'retention_days' => 30,
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Logging
     |--------------------------------------------------------------------------
     |
@@ -107,6 +123,21 @@ return [
     |
     */
     'log_blocked_requests' => true,
+
+    /*
+    |--------------------------------------------------------------------------
+    | MCP Server
+    |--------------------------------------------------------------------------
+    |
+    | A local (stdio) MCP server that reads the injection log, registered when
+    | laravel/mcp is installed. Start it with php artisan mcp:start <handle>.
+    | It only reads; it cannot change or delete anything.
+    |
+    */
+    'mcp' => [
+        'enabled' => true,
+        'handle' => 'injection-stopper',
+    ],
 
     /*
     |--------------------------------------------------------------------------

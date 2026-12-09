@@ -7,7 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-09
+
 ### Added
+- Injection log: with `database_log.enabled` (or `INJECTION_STOPPER_DATABASE_LOG=true`) every blocked request is written to the new `injection_log` table: reason, IP, User-Agent, method, URL and, for a silenced Livewire exception, its class and message. Off by default. The migration ships with the package and runs with `php artisan migrate`, also while the log is off; publish it with the `livewire-injection-stopper-migrations` tag. A failing insert never stops the block response; it is logged as `[LivewireInjectionStopper] Could not write the injection log: …`
+- Entries older than `database_log.retention_days` (30) are removed by `model:prune`, which the package schedules daily while the log is enabled. The app only needs a running scheduler
+- A local MCP server, `php artisan mcp:start injection-stopper`, with the read-only tools `summarize-blocked-requests` and `list-blocked-requests`, registered when `laravel/mcp` (Laravel 12.41+) is installed. Turn it off with `mcp.enabled`, rename it with `mcp.handle`
+- The model `Darvis\LivewireInjectionStopper\Models\InjectionLog` and the manager methods `recordBlockedRequest()`, `logsToDatabase()`, `databaseLogRetentionDays()`, `mcpEnabled()` and `mcpHandle()`
 - A regression test for [#1](https://github.com/ArvidDeJong/livewire-injection-stopper/issues/1): a silenced exception never reaches Laravel's default error log (and so not Sentry either). Up to 1.2.x the package only hooked `renderable()`, so the block response went out while Laravel still reported the exception; 1.3.0 fixed that with `dontReport()` and `reportable()`. The test runs in debug mode, because Livewire 4.4.8+ already keeps the locked-property exception out of the report outside it
 
 ## [1.5.0] - 2026-11-30
@@ -137,7 +143,8 @@ Upgrading is `composer update darvis/livewire-injection-stopper`. The config key
 - Support for Laravel 11 and 12
 - Support for Livewire 3
 
-[Unreleased]: https://github.com/ArvidDeJong/livewire-injection-stopper/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/ArvidDeJong/livewire-injection-stopper/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/ArvidDeJong/livewire-injection-stopper/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/ArvidDeJong/livewire-injection-stopper/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/ArvidDeJong/livewire-injection-stopper/compare/v1.3.1...v1.4.0
 [1.3.1]: https://github.com/ArvidDeJong/livewire-injection-stopper/compare/v1.3.0...v1.3.1

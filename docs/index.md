@@ -47,6 +47,7 @@ The first line is enough: the middleware joins the `web` group when the package 
 - [Bot blocking](bot-blocking.md): User-Agents, IP addresses, whitelisted paths, the response, the log line and the event
 - [Payload injection](payload-injection.md): the rules for Livewire update requests and the silenced exceptions
 - [Security audit](security-audit.md): what the audit command scans, its literal output and its limits
+- [Injection log](injection-log.md): store blocked requests in the database and read them with an AI assistant
 - [Configuration](configuration.md): every config key with its default
 - [Testing](testing.md): test your own app with the package installed, without external calls
 - [Troubleshooting](troubleshooting.md): a legitimate request is blocked, nothing is blocked, Sentry still reports the exception

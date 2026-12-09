@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace Darvis\LivewireInjectionStopper;
 
 use Darvis\LivewireInjectionStopper\Events\RequestBlocked;
+use Darvis\LivewireInjectionStopper\Models\InjectionLog;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 use Throwable;
 
@@ -53,7 +55,7 @@ class LivewireInjectionStopperManager
     }
 
     /**
-     * The single rejection path: log, dispatch RequestBlocked, then build the response.
+     * The single rejection path: log, write the injection log, dispatch RequestBlocked, then build the response.
      */
     public function reject(Request $request, string $reason, ?Throwable $exception = null): Response
     {
@@ -73,6 +75,8 @@ class LivewireInjectionStopperManager
 
             Log::warning('[LivewireInjectionStopper] '.$this->describe($reason, $request), $context);
         }
+
+        $this->recordBlockedRequest($request, $reason, $exception);
 
         event(new RequestBlocked($reason, $request->ip(), $request->userAgent(), $request->fullUrl(), $exception));
 
@@ -177,6 +181,54 @@ class LivewireInjectionStopperManager
         }
 
         return false;
+    }
+
+    /**
+     * Write a blocked request to the injection_log table while database_log.enabled is true.
+     * A failing insert (the migration has not run, the database is down) is logged as a
+     * warning and never stops the block response.
+     */
+    public function recordBlockedRequest(Request $request, string $reason, ?Throwable $exception = null): void
+    {
+        if (! $this->logsToDatabase()) {
+            return;
+        }
+
+        try {
+            InjectionLog::query()->create([
+                'reason' => $reason,
+                'ip' => $request->ip(),
+                'user_agent' => $this->truncate($request->userAgent()),
+                'method' => Str::limit($request->method(), 10, ''),
+                'url' => $this->truncate($request->fullUrl()),
+                'exception' => $exception === null ? null : Str::limit($exception::class, 255, ''),
+                'message' => $exception === null ? null : $this->truncate($exception->getMessage()),
+            ]);
+        } catch (Throwable $e) {
+            Log::warning('[LivewireInjectionStopper] Could not write the injection log: '.$e->getMessage());
+        }
+    }
+
+    public function logsToDatabase(): bool
+    {
+        return (bool) config('livewire-injection-stopper.database_log.enabled', false);
+    }
+
+    public function databaseLogRetentionDays(): int
+    {
+        return max(1, (int) config('livewire-injection-stopper.database_log.retention_days', 30));
+    }
+
+    public function mcpEnabled(): bool
+    {
+        return (bool) config('livewire-injection-stopper.mcp.enabled', true);
+    }
+
+    public function mcpHandle(): string
+    {
+        $handle = config('livewire-injection-stopper.mcp.handle', 'injection-stopper');
+
+        return is_string($handle) && $handle !== '' ? $handle : 'injection-stopper';
     }
 
     public function logsBlockedRequests(): bool
@@ -353,6 +405,14 @@ class LivewireInjectionStopperManager
 
         // A name without a dot is a top-level property; nested keys (form.tags) are left alone.
         return $this->blocksAllArrayInjections() && ! str_contains($propertyName, '.');
+    }
+
+    /**
+     * Cut a value that comes from the request to a length every database keeps in a text column.
+     */
+    private function truncate(?string $value): ?string
+    {
+        return $value === null ? null : Str::limit($value, 2000, '');
     }
 
     /**

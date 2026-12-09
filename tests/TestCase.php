@@ -18,10 +18,14 @@ abstract class TestCase extends Orchestra
      */
     protected function getPackageProviders($app): array
     {
-        return [
+        // Testbench does no package discovery, and laravel/mcp is optional.
+        $mcp = 'Laravel\\Mcp\\Server\\McpServiceProvider';
+
+        return array_values(array_filter([
             LivewireServiceProvider::class,
+            class_exists($mcp) ? $mcp : null,
             LivewireInjectionStopperServiceProvider::class,
-        ];
+        ]));
     }
 
     /**
